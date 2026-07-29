@@ -1,0 +1,27 @@
+import { BookOpenCheck, GraduationCap, Headphones, Languages, Plus, TimerReset } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Card, SectionHeader } from '../components/Card'
+import { ProgressBar } from '../components/ProgressBar'
+import { useDashboard } from '../store/useDashboard'
+import { dateRange, getDay, weekdayLabel } from '../utils/date'
+import { formatHours } from '../utils/format'
+
+function AddButtons({ onAdd, options = [15, 25] }: { onAdd: (amount: number) => void; options?: number[] }) {
+  return <div className="flex gap-2">{options.map((amount) => <motion.button whileTap={{ scale: 0.94 }} key={amount} onClick={() => onAdd(amount)} className="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-sky-600 shadow-sm ring-1 ring-sky-100"><Plus className="mr-0.5 inline" size={13} />{amount}{amount < 60 ? 'm' : ''}</motion.button>)}</div>
+}
+
+export function StudyPage() {
+  const { data, today, addStudyMinutes, addEnglishWords } = useDashboard()
+  const recent = dateRange(7).map((date) => ({ date, thesis: getDay(data, date).thesisMinutes, english: getDay(data, date).englishMinutes }))
+  const totalThesis = Object.values(data.days).reduce((sum, day) => sum + day.thesisMinutes, 0)
+  const totalEnglish = Object.values(data.days).reduce((sum, day) => sum + day.englishMinutes, 0)
+  return (
+    <div className="space-y-7">
+      <header className="px-1"><p className="text-xs font-medium tracking-[0.16em] text-sky-500">LEARNING SPACE</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-800">学习</h1><p className="mt-2 text-sm leading-6 text-slate-500">今天吸收的一点点，都会留在你身上。</p></header>
+      <section><SectionHeader title="毕设" eyebrow="GRADUATION PROJECT" /><Card className="overflow-hidden !p-0"><div className="bg-gradient-to-br from-violet-50 to-white p-5"><div className="flex items-start justify-between"><div><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-500"><GraduationCap size={19} /></span><p className="mt-4 text-sm font-semibold text-slate-700">今日学习时长</p><p className="mt-2 text-2xl font-semibold text-slate-800">{(today.thesisMinutes / 60).toFixed(1)} <span className="text-sm font-normal text-slate-400">/ 4 小时</span></p></div><span className="rounded-2xl bg-white px-3 py-2 text-xs text-violet-500 shadow-sm">{today.focusSessions} 个番茄</span></div><ProgressBar value={today.thesisMinutes} max={240} className="mt-5" /></div><div className="flex items-center justify-between p-4"><span className="text-xs text-slate-400">记录一小段投入</span><AddButtons onAdd={(amount) => addStudyMinutes('thesisMinutes', amount)} /></div></Card></section>
+      <section><SectionHeader title="英语" eyebrow="ENGLISH" /><Card className="overflow-hidden !p-0"><div className="bg-gradient-to-br from-teal-50 to-white p-5"><div className="flex items-start justify-between"><div><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 text-teal-600"><Languages size={19} /></span><p className="mt-4 text-sm font-semibold text-slate-700">每日学习时间</p><p className="mt-2 text-2xl font-semibold text-slate-800">{today.englishMinutes} <span className="text-sm font-normal text-slate-400">/ 30 min</span></p></div><span className="rounded-2xl bg-white px-3 py-2 text-xs text-teal-600 shadow-sm">{today.englishWords} 单词</span></div><ProgressBar value={today.englishMinutes} max={30} className="mt-5" /></div><div className="flex items-center justify-between p-4"><span className="text-xs text-slate-400"><Headphones className="mr-1 inline" size={14} />听力 / 阅读</span><AddButtons onAdd={(amount) => addStudyMinutes('englishMinutes', amount)} /></div><div className="border-t border-slate-100 px-4 py-3"><button onClick={() => addEnglishWords(10)} className="text-xs font-medium text-teal-600"><Plus className="mr-1 inline" size={14} />记录 10 个新单词</button></div></Card></section>
+      <section><SectionHeader title="一周学习记录" eyebrow="THIS WEEK" /><Card><div className="flex h-32 items-end justify-between gap-2">{recent.map((day) => { const total = day.thesis + day.english; return <div key={day.date} className="flex h-full flex-1 flex-col items-center justify-end gap-2"><div className="flex w-full flex-col justify-end gap-0.5" style={{ height: '90px' }}><div className="w-full rounded-t-md bg-violet-300" style={{ height: `${Math.min(day.thesis / 240 * 90, 90)}px` }} /><div className="w-full rounded-t-md bg-teal-300" style={{ height: `${Math.min(day.english / 60 * 28, 28)}px` }} /></div><span className={`text-[10px] ${total ? 'font-semibold text-slate-600' : 'text-slate-300'}`}>{weekdayLabel(day.date)}</span></div> })}</div><div className="mt-4 flex gap-4 text-[10px] text-slate-400"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-violet-300" />毕设</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-teal-300" />英语</span></div></Card></section>
+      <div className="grid grid-cols-2 gap-3"><Card className="!p-4"><TimerReset size={18} className="text-violet-400" /><p className="mt-3 text-xs text-slate-400">毕设累计</p><p className="mt-1 text-lg font-semibold text-slate-700">{formatHours(totalThesis)}</p></Card><Card className="!p-4"><BookOpenCheck size={18} className="text-teal-500" /><p className="mt-3 text-xs text-slate-400">英语累计</p><p className="mt-1 text-lg font-semibold text-slate-700">{formatHours(totalEnglish)}</p></Card></div>
+    </div>
+  )
+}

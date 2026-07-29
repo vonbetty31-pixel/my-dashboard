@@ -1,0 +1,13 @@
+{
+  "name": "Daylight 个人工作台",
+  "short_name": "Daylight",
+  "description": "温柔、无压力的每日执行工作台",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7fbff",
+  "theme_color": "#eef7ff",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
